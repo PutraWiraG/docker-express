@@ -18,6 +18,26 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
+
+      # Setup Node untuk menjalankan npm test
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+
+      # Install dependency
+      - name: Install Dependencies
+        run: npm install
+
+
+      # Jalankan test
+      - name: Run Tests
+        run: npm test
+
+
+      # Login GHCR
       - name: Login to GitHub Container Registry
         uses: docker/login-action@v3
         with:
@@ -25,6 +45,8 @@ jobs:
           username: putrawirag
           password: ${{ secrets.GITHUB_TOKEN }}
 
+
+      # Build Docker Image
       - name: Build Docker Image
         run: |
           docker build \
@@ -32,10 +54,14 @@ jobs:
             -t ghcr.io/putrawirag/docker-express:latest \
             .
 
+
+      # Push image SHA
       - name: Push Docker Image (SHA)
         run: |
           docker push ghcr.io/putrawirag/docker-express:${{ github.sha }}
 
+
+      # Push image latest
       - name: Push Docker Image (Latest)
         run: |
           docker push ghcr.io/putrawirag/docker-express:latest
